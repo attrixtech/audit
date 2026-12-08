@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Document;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -26,7 +27,7 @@ class QaAuditFixesTest extends TestCase
         $loginResponse = $this->get(route('login'))->assertOk();
         $this->assertStringContainsString('no-store', (string) $loginResponse->headers->get('Cache-Control'));
 
-        $clientUser = User::where('email', 'client@apexprecision.in')->firstOrFail();
+        $clientUser = User::where('email', CountryProfile::demoEmail('client'))->firstOrFail();
 
         $this->actingAs($clientUser)
             ->get(route('login'))
@@ -42,7 +43,7 @@ class QaAuditFixesTest extends TestCase
 
     public function test_portal_document_upload_rejects_images_with_pdf_only_error(): void
     {
-        $clientUser = User::where('email', 'client@apexprecision.in')->firstOrFail();
+        $clientUser = User::where('email', CountryProfile::demoEmail('client'))->firstOrFail();
         $client = $clientUser->clientProfile;
         $requestedDoc = $client->documents()->where('status', 'requested')->firstOrFail();
 
@@ -64,7 +65,7 @@ class QaAuditFixesTest extends TestCase
 
     public function test_document_approve_returns_json_for_ajax_requests(): void
     {
-        $manager = User::where('email', 'manager@thrumble.audit')->firstOrFail();
+        $manager = User::where('email', CountryProfile::demoEmail('manager'))->firstOrFail();
         $doc = Document::where('status', 'requested')->firstOrFail();
         $doc->update(['status' => 'uploaded']);
 
@@ -81,7 +82,7 @@ class QaAuditFixesTest extends TestCase
 
     public function test_dashboard_displays_human_readable_role_label_and_sidebar_logout(): void
     {
-        $employee = User::where('email', 'employee@thrumble.audit')->firstOrFail();
+        $employee = User::where('email', CountryProfile::demoEmail('employee'))->firstOrFail();
 
         $this->actingAs($employee)
             ->get(route('dashboard'))
@@ -92,7 +93,7 @@ class QaAuditFixesTest extends TestCase
 
     public function test_reports_date_filters_and_settings_audit_trail_filters_work(): void
     {
-        $admin = User::where('email', 'admin@thrumble.audit')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
 
         $this->actingAs($admin)
             ->get(route('reports.index', [

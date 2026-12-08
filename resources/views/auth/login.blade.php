@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In — thrumble.audit</title>
+    <title>Sign In — {{ config('branding.name') }}</title>
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
 <body class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 55%, #f0fdfa 100%);">
@@ -22,11 +22,11 @@
                 <div class="small fw-semibold text-uppercase text-muted mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">Demo Accounts (Click to Fill)</div>
                 <div class="d-grid gap-1">
                     @foreach([
-                        ['label' => 'Super Admin', 'email' => 'admin@thrumble.audit', 'pass' => 'password'],
-                        ['label' => 'Principal / Partner', 'email' => 'partner@thrumble.audit', 'pass' => 'password'],
-                        ['label' => 'Manager', 'email' => 'manager@thrumble.audit', 'pass' => 'password'],
-                        ['label' => 'Accountant / Employee', 'email' => 'employee@thrumble.audit', 'pass' => 'password'],
-                        ['label' => 'Client Portal User', 'email' => 'client@apexprecision.in', 'pass' => 'password'],
+                        ['label' => 'Super Admin', 'email' => \App\Support\CountryProfile::demoEmail('admin'), 'pass' => 'password'],
+                        ['label' => 'Principal / Partner', 'email' => \App\Support\CountryProfile::demoEmail('partner'), 'pass' => 'password'],
+                        ['label' => 'Manager', 'email' => \App\Support\CountryProfile::demoEmail('manager'), 'pass' => 'password'],
+                        ['label' => 'Accountant / Employee', 'email' => \App\Support\CountryProfile::demoEmail('employee'), 'pass' => 'password'],
+                        ['label' => 'Client Portal User', 'email' => \App\Support\CountryProfile::demoEmail('client'), 'pass' => 'password'],
                     ] as $demo)
                         <button type="button"
                                 class="btn btn-sm btn-light border text-start d-flex justify-content-between align-items-center demo-fill-btn"
@@ -54,7 +54,7 @@
                 @csrf
                 <div class="mb-3">
                     <label for="email" class="form-label fw-medium">Email Address</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control form-control-lg" required autofocus placeholder="name@firm.in">
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control form-control-lg" required autofocus placeholder="{{ \App\Support\CountryProfile::brandEmail('info') }}">
                 </div>
                 <div class="mb-3">
                     <label for="password" class="form-label fw-medium">Password</label>

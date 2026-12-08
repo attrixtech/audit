@@ -1,14 +1,56 @@
 @props(['inline' => false])
 
+@php
+    $copyright = config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name'));
+    $showCredits = (bool) config('branding.footer.show_credits', true);
+    $creditText = trim((string) config('branding.footer.credit_text', ''));
+    $creditUrl = trim((string) config('branding.footer.credit_url', ''));
+    $secondaryText = trim((string) config('branding.footer.secondary_credit_text', ''));
+    $secondaryUrl = trim((string) config('branding.footer.secondary_credit_url', ''));
+    $poweredBy = trim((string) config('branding.powered_by', ''));
+@endphp
+
 @if($inline)
     <div {{ $attributes->merge(['style' => 'font-size: 11px; color: #475569;']) }}>
-        thrumble.audit &middot; Developed by <a href="https://www.attrixtech.com" style="color: #1e3a5f;">Attrix Technologies</a>
-        &middot; Marketed by <a href="https://www.infusionn.in" style="color: #1e3a5f;">Infusionn Pvt. Ltd</a>
+        {{ $copyright }}
+        @if($showCredits && $creditText !== '')
+            &middot;
+            @if($creditUrl !== '')
+                <a href="{{ $creditUrl }}" style="color: #1e3a5f;">{{ $creditText }}</a>
+            @else
+                {{ $creditText }}
+            @endif
+        @endif
+        @if($showCredits && $secondaryText !== '')
+            &middot;
+            @if($secondaryUrl !== '')
+                <a href="{{ $secondaryUrl }}" style="color: #1e3a5f;">{{ $secondaryText }}</a>
+            @else
+                {{ $secondaryText }}
+            @endif
+        @endif
+        @if($poweredBy !== '')
+            &middot; {{ $poweredBy }}
+        @endif
     </div>
 @else
     <footer {{ $attributes->merge(['class' => 'text-center text-muted small py-3']) }} style="font-size: 0.75rem;">
-        &copy; {{ date('Y') }} <span class="fw-semibold">thrumble.audit</span>
-        &middot; Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener" class="text-decoration-none">Attrix Technologies</a>
-        &middot; Marketed by <a href="https://www.infusionn.in" target="_blank" rel="noopener" class="text-decoration-none">Infusionn Pvt. Ltd</a>
+        <span class="fw-semibold">{{ $copyright }}</span>
+        @if($showCredits && $creditText !== '')
+            &middot;
+            @if($creditUrl !== '')
+                <a href="{{ $creditUrl }}" target="_blank" rel="noopener" class="text-decoration-none">{{ $creditText }}</a>
+            @else
+                {{ $creditText }}
+            @endif
+        @endif
+        @if($showCredits && $secondaryText !== '')
+            &middot;
+            @if($secondaryUrl !== '')
+                <a href="{{ $secondaryUrl }}" target="_blank" rel="noopener" class="text-decoration-none">{{ $secondaryText }}</a>
+            @else
+                {{ $secondaryText }}
+            @endif
+        @endif
     </footer>
 @endif

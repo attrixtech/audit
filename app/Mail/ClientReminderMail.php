@@ -18,7 +18,7 @@ class ClientReminderMail extends Mailable
         public readonly Client $client,
         public readonly string $mailSubject,
         public readonly string $messageBody,
-        public readonly string $firmName = 'thrumble.audit'
+        public readonly ?string $firmName = null
     ) {}
 
     public function envelope(): Envelope
@@ -35,7 +35,7 @@ class ClientReminderMail extends Mailable
             with: [
                 'client' => $this->client,
                 'messageBody' => $this->messageBody,
-                'firmName' => FirmSetting::getValue('firm_name', $this->firmName),
+                'firmName' => FirmSetting::getValue('firm_name', $this->firmName ?? config('branding.name', 'Audit & Practice Suite')),
             ],
         );
     }

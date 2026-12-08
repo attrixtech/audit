@@ -3,18 +3,19 @@
 @section('title', 'Billing & Invoices')
 
 @section('content')
+@php($currency = \App\Support\CountryProfile::currencySymbol())
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h1 class="h4 fw-bold mb-1" style="color: #1e3a5f;">Billing &amp; Payment Management</h1>
-        <p class="text-muted small mb-0">Generate GST-compliant professional fee invoices (CGST/SGST or IGST), record payments, and download PDFs.</p>
+        <p class="text-muted small mb-0">Generate tax-compliant professional fee invoices, record payments, and download PDFs.</p>
     </div>
     <a href="{{ route('billing.create') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Generate Invoice</a>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><x-kpi-card title="Total Billed" :value="'₹' . number_format($summary['total_billed'], 0)" icon="bi-receipt" tone="primary" /></div>
-    <div class="col-6 col-md-3"><x-kpi-card title="Total Collected" :value="'₹' . number_format($summary['total_collected'], 0)" icon="bi-cash-stack" tone="success" /></div>
-    <div class="col-6 col-md-3"><x-kpi-card title="Outstanding Balance" :value="'₹' . number_format($summary['outstanding'], 0)" icon="bi-wallet2" tone="warning" /></div>
+    <div class="col-6 col-md-3"><x-kpi-card title="Total Billed" :value="$currency . number_format($summary['total_billed'], 0)" icon="bi-receipt" tone="primary" /></div>
+    <div class="col-6 col-md-3"><x-kpi-card title="Total Collected" :value="$currency . number_format($summary['total_collected'], 0)" icon="bi-cash-stack" tone="success" /></div>
+    <div class="col-6 col-md-3"><x-kpi-card title="Outstanding Balance" :value="$currency . number_format($summary['outstanding'], 0)" icon="bi-wallet2" tone="warning" /></div>
     <div class="col-6 col-md-3"><x-kpi-card title="Overdue Invoices" :value="$summary['overdue_count']" icon="bi-exclamation-triangle" tone="danger" /></div>
 </div>
 
@@ -50,12 +51,12 @@
                         <td class="fw-semibold"><a href="{{ route('billing.show', $inv) }}" class="text-decoration-none">{{ $inv->invoice_number }}</a></td>
                         <td class="small">{{ $inv->client->name }}</td>
                         <td class="small">{{ $inv->invoice_date->format('d M Y') }}<div class="text-muted">Due: {{ $inv->due_date->format('d M Y') }}</div></td>
-                        <td class="small">₹{{ number_format((float) $inv->taxable_amount, 2) }}</td>
-                        <td class="small">₹{{ number_format($gstTotal, 2) }}</td>
-                        <td class="fw-semibold">₹{{ number_format((float) $inv->total_amount, 2) }}</td>
+                        <td class="small">{{ $currency }}{{ number_format((float) $inv->taxable_amount, 2) }}</td>
+                        <td class="small">{{ $currency }}{{ number_format($gstTotal, 2) }}</td>
+                        <td class="fw-semibold">{{ $currency }}{{ number_format((float) $inv->total_amount, 2) }}</td>
                         <td class="small">
-                            <div class="text-success">Paid: ₹{{ number_format((float) $inv->paid_amount, 2) }}</div>
-                            <div class="fw-semibold text-danger">Bal: ₹{{ number_format((float) $inv->balance_amount, 2) }}</div>
+                            <div class="text-success">Paid: {{ $currency }}{{ number_format((float) $inv->paid_amount, 2) }}</div>
+                            <div class="fw-semibold text-danger">Bal: {{ $currency }}{{ number_format((float) $inv->balance_amount, 2) }}</div>
                         </td>
                         <td><x-status-badge :status="$inv->status" :label="$inv->statusLabel()" /></td>
                         <td class="text-end text-nowrap">

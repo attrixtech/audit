@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "attrix/thrumble-audit",
+    "name": "app/audit-practice-suite",
     "type": "project",
-    "description": "thrumble.audit - Accounting Practice Management Software. Developed by Attrix Technologies (www.attrixtech.com), marketed by Infusionn Pvt. Ltd (www.infusionn.in).",
-    "keywords": ["thrumble.audit", "practice-management", "laravel"],
+    "description": "Audit & Practice Suite - Accounting & Practice Management Software.",
+    "keywords": ["audit-practice-suite", "practice-management", "laravel"],
     "license": "MIT",
     "require": {
         "php": "^8.3",

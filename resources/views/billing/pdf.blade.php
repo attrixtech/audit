@@ -18,13 +18,17 @@
     </style>
 </head>
 <body>
+@php
+    $currencyCode = \App\Support\CountryProfile::currencyCode();
+    $taxIdLabel = \App\Support\CountryProfile::taxIdLabel();
+@endphp
 <table style="border: none; margin-top: 0;">
     <tr>
         <td style="border: none; padding: 0; vertical-align: top;">
-            <div class="firm-title">{{ $firm['firm_name'] ?? 'thrumble.audit' }}</div>
-            <div>{{ $firm['firm_address'] ?? 'Mumbai, Maharashtra' }}</div>
-            <div>PAN: {{ $firm['firm_pan'] ?? '—' }} | GSTIN: {{ $firm['firm_gstin'] ?? '—' }}</div>
-            <div>Email: {{ $firm['firm_email'] ?? 'billing@thrumble.audit' }} | Phone: {{ $firm['firm_phone'] ?? '—' }}</div>
+            <div class="firm-title">{{ $firm['firm_name'] ?? config('branding.name') }}</div>
+            <div>{{ $firm['firm_address'] ?? \App\Support\CountryProfile::fullAddress() }}</div>
+            <div>@if(!empty($firm['firm_pan']))Tax Reg: {{ $firm['firm_pan'] }} | @endif{{ $taxIdLabel }}: {{ $firm['firm_gstin'] ?? (\App\Support\CountryProfile::taxId() ?: '—') }}</div>
+            <div>Email: {{ $firm['firm_email'] ?? \App\Support\CountryProfile::brandEmail('billing') }} | Phone: {{ $firm['firm_phone'] ?? \App\Support\CountryProfile::phone() }}</div>
         </td>
         <td style="border: none; padding: 0; vertical-align: top; text-align: right;">
             <div class="inv-title">TAX INVOICE</div>
@@ -39,7 +43,7 @@
 <div style="margin-top: 16px; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0;">
     <strong>Billed To:</strong> {{ $invoice->client->name }}<br>
     {{ $invoice->client->address ?? '' }} {{ $invoice->client->city ?? '' }} {{ $invoice->client->state ?? '' }}<br>
-    PAN: {{ $invoice->client->pan ?? '—' }} | GSTIN: {{ $invoice->client->gstin ?? 'Unregistered' }}
+    @if(!empty($invoice->client->pan))Tax Reg: {{ $invoice->client->pan }} | @endif{{ $taxIdLabel }}: {{ $invoice->client->gstin ?? 'Unregistered' }}
 </div>
 
 <table>
@@ -49,8 +53,8 @@
             <th>Service Description</th>
             <th>SAC</th>
             <th class="text-end">Qty</th>
-            <th class="text-end">Rate (INR)</th>
-            <th class="text-end">Amount (INR)</th>
+            <th class="text-end">Rate ({{ $currencyCode }})</th>
+            <th class="text-end">Amount ({{ $currencyCode }})</th>
         </tr>
     </thead>
     <tbody>
@@ -68,20 +72,20 @@
 </table>
 
 <table class="totals">
-    <tr><td>Subtotal</td><td class="text-end">INR {{ number_format((float) $invoice->subtotal, 2) }}</td></tr>
+    <tr><td>Subtotal</td><td class="text-end">{{ $currencyCode }} {{ number_format((float) $invoice->subtotal, 2) }}</td></tr>
     @if((float) $invoice->discount_amount > 0)
-        <tr><td>Discount</td><td class="text-end">- INR {{ number_format((float) $invoice->discount_amount, 2) }}</td></tr>
+        <tr><td>Discount</td><td class="text-end">- {{ $currencyCode }} {{ number_format((float) $invoice->discount_amount, 2) }}</td></tr>
     @endif
-    <tr><td>Taxable Value</td><td class="text-end">INR {{ number_format((float) $invoice->taxable_amount, 2) }}</td></tr>
+    <tr><td>Taxable Value</td><td class="text-end">{{ $currencyCode }} {{ number_format((float) $invoice->taxable_amount, 2) }}</td></tr>
     @if($invoice->tax_mode === 'cgst_sgst')
-        <tr><td>CGST ({{ $invoice->cgst_rate }}%)</td><td class="text-end">INR {{ number_format((float) $invoice->cgst_amount, 2) }}</td></tr>
-        <tr><td>SGST ({{ $invoice->sgst_rate }}%)</td><td class="text-end">INR {{ number_format((float) $invoice->sgst_amount, 2) }}</td></tr>
+        <tr><td>CGST ({{ $invoice->cgst_rate }}%)</td><td class="text-end">{{ $currencyCode }} {{ number_format((float) $invoice->cgst_amount, 2) }}</td></tr>
+        <tr><td>SGST ({{ $invoice->sgst_rate }}%)</td><td class="text-end">{{ $currencyCode }} {{ number_format((float) $invoice->sgst_amount, 2) }}</td></tr>
     @elseif($invoice->tax_mode === 'igst')
-        <tr><td>IGST ({{ $invoice->igst_rate }}%)</td><td class="text-end">INR {{ number_format((float) $invoice->igst_amount, 2) }}</td></tr>
+        <tr><td>{{ \App\Support\CountryProfile::taxLabel() }} ({{ $invoice->igst_rate }}%)</td><td class="text-end">{{ $currencyCode }} {{ number_format((float) $invoice->igst_amount, 2) }}</td></tr>
     @endif
-    <tr><td class="grand-total">Total Invoice</td><td class="text-end grand-total">INR {{ number_format((float) $invoice->total_amount, 2) }}</td></tr>
-    <tr><td>Paid Amount</td><td class="text-end">INR {{ number_format((float) $invoice->paid_amount, 2) }}</td></tr>
-    <tr><td><strong>Balance Due</strong></td><td class="text-end"><strong>INR {{ number_format((float) $invoice->balance_amount, 2) }}</strong></td></tr>
+    <tr><td class="grand-total">Total Invoice</td><td class="text-end grand-total">{{ $currencyCode }} {{ number_format((float) $invoice->total_amount, 2) }}</td></tr>
+    <tr><td>Paid Amount</td><td class="text-end">{{ $currencyCode }} {{ number_format((float) $invoice->paid_amount, 2) }}</td></tr>
+    <tr><td><strong>Balance Due</strong></td><td class="text-end"><strong>{{ $currencyCode }} {{ number_format((float) $invoice->balance_amount, 2) }}</strong></td></tr>
 </table>
 
 @if($invoice->notes)

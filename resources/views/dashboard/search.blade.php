@@ -40,7 +40,7 @@
             @forelse($invoices as $invoice)
                 <a href="{{ route('billing.show', $invoice) }}" class="d-block p-2 rounded border mb-2 text-decoration-none text-dark">
                     <div class="fw-semibold">{{ $invoice->invoice_number }}</div>
-                    <div class="small text-muted">{{ $invoice->client?->name }} · ₹{{ number_format((float) $invoice->total_amount, 2) }}</div>
+                    <div class="small text-muted">{{ $invoice->client?->name }} · {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format((float) $invoice->total_amount, 2) }}</div>
                 </a>
             @empty
                 <div class="text-muted small">No matching invoices.</div>

@@ -3,6 +3,7 @@
 @section('title', $client->name)
 
 @section('content')
+@php($currency = \App\Support\CountryProfile::currencySymbol())
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <div>
         <div class="d-flex align-items-center gap-2">
@@ -11,7 +12,7 @@
             <span class="badge badge-soft-secondary">{{ ucfirst($client->category) }}</span>
         </div>
         <div class="small text-muted mt-1">
-            {{ $client->client_code }} · PAN: <strong>{{ $client->pan ?? '—' }}</strong> · GSTIN: <strong>{{ $client->gstin ?? '—' }}</strong> · Outstanding: <strong class="text-danger">₹{{ number_format($client->outstandingBalance(), 2) }}</strong>
+            {{ $client->client_code }} · PAN: <strong>{{ $client->pan ?? '—' }}</strong> · {{ \App\Support\CountryProfile::taxIdLabel() }}: <strong>{{ $client->gstin ?? '—' }}</strong> · Outstanding: <strong class="text-danger">{{ $currency }}{{ number_format($client->outstandingBalance(), 2) }}</strong>
         </div>
     </div>
     <div class="d-flex gap-2">
@@ -144,7 +145,7 @@
                                 <tr>
                                     <td>{{ $tds->financial_year }} · {{ $tds->quarter }}</td>
                                     <td>{{ $tds->form_type }}</td>
-                                    <td>₹{{ number_format((float) $tds->tax_deposited, 2) }}</td>
+                                    <td>{{ $currency }}{{ number_format((float) $tds->tax_deposited, 2) }}</td>
                                     <td><x-status-badge :status="$tds->status" :label="$tds->statusLabel()" /></td>
                                 </tr>
                             @empty
@@ -249,9 +250,9 @@
                         <tr>
                             <td class="fw-semibold"><a href="{{ route('billing.show', $inv) }}">{{ $inv->invoice_number }}</a></td>
                             <td>{{ $inv->invoice_date->format('d M Y') }}</td>
-                            <td>₹{{ number_format((float) $inv->total_amount, 2) }}</td>
-                            <td>₹{{ number_format((float) $inv->paid_amount, 2) }}</td>
-                            <td class="fw-semibold">₹{{ number_format((float) $inv->balance_amount, 2) }}</td>
+                            <td>{{ $currency }}{{ number_format((float) $inv->total_amount, 2) }}</td>
+                            <td>{{ $currency }}{{ number_format((float) $inv->paid_amount, 2) }}</td>
+                            <td class="fw-semibold">{{ $currency }}{{ number_format((float) $inv->balance_amount, 2) }}</td>
                             <td><x-status-badge :status="$inv->status" :label="$inv->statusLabel()" /></td>
                             <td class="text-end"><a href="{{ route('billing.pdf', $inv) }}" class="btn btn-sm btn-light border"><i class="bi bi-file-pdf"></i> PDF</a></td>
                         </tr>

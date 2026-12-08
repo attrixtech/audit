@@ -10,6 +10,7 @@ use App\Models\GstReturnType;
 use App\Models\Invoice;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -29,7 +30,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_staff_and_admin_can_login_and_view_all_core_modules(): void
     {
-        $admin = User::where('email', 'admin@thrumble.audit')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
 
         $this->post(route('login.submit'), [
             'email' => $admin->email,
@@ -65,7 +66,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_client_crm_crud_and_profile_tabs(): void
     {
-        $partner = User::where('email', 'partner@thrumble.audit')->firstOrFail();
+        $partner = User::where('email', CountryProfile::demoEmail('partner'))->firstOrFail();
         $this->actingAs($partner);
 
         $response = $this->post(route('clients.store'), [
@@ -93,7 +94,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_gst_itr_tds_and_configurable_calendar_workflows(): void
     {
-        $manager = User::where('email', 'manager@thrumble.audit')->firstOrFail();
+        $manager = User::where('email', CountryProfile::demoEmail('manager'))->firstOrFail();
         $client = Client::firstOrFail();
         $returnType = GstReturnType::firstOrFail();
         $rule = ComplianceRule::firstOrFail();
@@ -156,7 +157,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_document_versioning_approval_rejection_and_secure_download(): void
     {
-        $employee = User::where('email', 'employee@thrumble.audit')->firstOrFail();
+        $employee = User::where('email', CountryProfile::demoEmail('employee'))->firstOrFail();
         $client = Client::firstOrFail();
         $this->actingAs($employee);
 
@@ -190,7 +191,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_audit_checklist_progress_and_working_papers(): void
     {
-        $partner = User::where('email', 'partner@thrumble.audit')->firstOrFail();
+        $partner = User::where('email', CountryProfile::demoEmail('partner'))->firstOrFail();
         $audit = Audit::firstOrFail();
         $this->actingAs($partner);
 
@@ -219,7 +220,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_billing_gst_calculation_payments_and_pdf_download(): void
     {
-        $partner = User::where('email', 'partner@thrumble.audit')->firstOrFail();
+        $partner = User::where('email', CountryProfile::demoEmail('partner'))->firstOrFail();
         $client = Client::firstOrFail();
         $this->actingAs($partner);
 
@@ -260,7 +261,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_tasks_kanban_status_transition_and_whatsapp_not_configured_honesty(): void
     {
-        $manager = User::where('email', 'manager@thrumble.audit')->firstOrFail();
+        $manager = User::where('email', CountryProfile::demoEmail('manager'))->firstOrFail();
         $task = Task::firstOrFail();
         $client = Client::firstOrFail();
         $this->actingAs($manager);
@@ -286,7 +287,7 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_reports_csv_export_works_for_all_report_types(): void
     {
-        $admin = User::where('email', 'admin@thrumble.audit')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
         $this->actingAs($admin);
 
         foreach (array_keys(\App\Services\ReportService::TYPES) as $type) {
@@ -298,24 +299,25 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_staff_management_settings_and_role_permissions(): void
     {
-        $admin = User::where('email', 'admin@thrumble.audit')->firstOrFail();
-        $employee = User::where('email', 'employee@thrumble.audit')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
+        $employee = User::where('email', CountryProfile::demoEmail('employee'))->firstOrFail();
         $client = Client::firstOrFail();
 
         // Employee cannot access admin-only settings
         $this->actingAs($employee)->get(route('settings.index'))->assertForbidden();
 
         // Admin can add staff and update firm settings
+        $newStaffEmail = CountryProfile::demoEmail('karan');
         $this->actingAs($admin)->post(route('staff.store'), [
             'name' => 'Karan Joshi',
-            'email' => 'karan@thrumble.audit',
+            'email' => $newStaffEmail,
             'role' => User::ROLE_EMPLOYEE,
             'password' => 'Secret@123',
             'designation' => 'Tax Associate',
             'department' => 'GST',
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('users', ['email' => 'karan@thrumble.audit', 'role' => User::ROLE_EMPLOYEE]);
+        $this->assertDatabaseHas('users', ['email' => $newStaffEmail, 'role' => User::ROLE_EMPLOYEE]);
 
         $this->actingAs($admin)->post(route('settings.update'), [
             'firm_name' => 'CAVault & Associates LLP',
@@ -339,10 +341,10 @@ class CaPracticeWorkflowTest extends TestCase
 
     public function test_each_staff_role_sees_role_specific_dashboard(): void
     {
-        $admin = User::where('email', 'admin@thrumble.audit')->firstOrFail();
-        $partner = User::where('email', 'partner@thrumble.audit')->firstOrFail();
-        $manager = User::where('email', 'manager@thrumble.audit')->firstOrFail();
-        $employee = User::where('email', 'employee@thrumble.audit')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
+        $partner = User::where('email', CountryProfile::demoEmail('partner'))->firstOrFail();
+        $manager = User::where('email', CountryProfile::demoEmail('manager'))->firstOrFail();
+        $employee = User::where('email', CountryProfile::demoEmail('employee'))->firstOrFail();
 
         $this->actingAs($admin)
             ->get(route('dashboard'))

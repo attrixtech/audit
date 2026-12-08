@@ -3,6 +3,12 @@
 @section('title', 'Generate Invoice')
 
 @section('content')
+@php
+    $currencyCode = \App\Support\CountryProfile::currencyCode();
+    $currencySymbol = \App\Support\CountryProfile::currencySymbol();
+    $currencyLocale = str_replace('_', '-', \App\Support\CountryProfile::currencyLocale());
+    $defaultTaxRate = \App\Support\CountryProfile::taxRate();
+@endphp
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h1 class="h4 fw-bold mb-1" style="color: #1e3a5f;">Generate Professional Fee Invoice</h1>
@@ -44,8 +50,8 @@
                     <th>Service Description *</th>
                     <th style="width: 130px;">SAC Code</th>
                     <th style="width: 110px;">Qty *</th>
-                    <th style="width: 150px;">Rate (INR) *</th>
-                    <th style="width: 150px;">Amount (INR)</th>
+                    <th style="width: 150px;">Rate ({{ $currencyCode }}) *</th>
+                    <th style="width: 150px;">Amount ({{ $currencyCode }})</th>
                     <th style="width: 60px;"></th>
                 </tr>
             </thead>
@@ -75,26 +81,26 @@
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-semibold">Discount (INR)</label>
+                    <label class="form-label small fw-semibold">Discount ({{ $currencyCode }})</label>
                     <input type="number" step="0.01" min="0" name="discount_amount" id="discountInput" value="0" class="form-control form-control-sm">
                 </div>
-                <div class="col-md-4"><label class="form-label small fw-semibold">CGST %</label><input type="number" step="0.01" name="cgst_rate" id="cgstRate" value="9" class="form-control form-control-sm"></div>
-                <div class="col-md-4"><label class="form-label small fw-semibold">SGST %</label><input type="number" step="0.01" name="sgst_rate" id="sgstRate" value="9" class="form-control form-control-sm"></div>
-                <div class="col-md-4"><label class="form-label small fw-semibold">IGST %</label><input type="number" step="0.01" name="igst_rate" id="igstRate" value="18" class="form-control form-control-sm"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">CGST %</label><input type="number" step="0.01" name="cgst_rate" id="cgstRate" value="{{ $defaultTaxRate / 2 }}" class="form-control form-control-sm"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">SGST %</label><input type="number" step="0.01" name="sgst_rate" id="sgstRate" value="{{ $defaultTaxRate / 2 }}" class="form-control form-control-sm"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">IGST / {{ \App\Support\CountryProfile::taxLabel() }} %</label><input type="number" step="0.01" name="igst_rate" id="igstRate" value="{{ $defaultTaxRate }}" class="form-control form-control-sm"></div>
             </div>
             <label class="form-label small fw-semibold">Invoice Notes / Payment Terms</label>
-            <textarea name="notes" rows="3" class="form-control form-control-sm" placeholder="Payable via NEFT/UPI within 15 days."></textarea>
+            <textarea name="notes" rows="3" class="form-control form-control-sm" placeholder="Payable via bank transfer within 15 days."></textarea>
         </div>
 
         <div class="col-md-6">
             <div class="border rounded p-3 bg-light">
-                <div class="d-flex justify-content-between mb-1 small"><span>Subtotal:</span><strong id="sumSubtotal">₹5,000.00</strong></div>
-                <div class="d-flex justify-content-between mb-1 small"><span>Discount:</span><strong id="sumDiscount">₹0.00</strong></div>
-                <div class="d-flex justify-content-between mb-2 small border-bottom pb-2"><span>Taxable Value:</span><strong id="sumTaxable">₹5,000.00</strong></div>
-                <div class="d-flex justify-content-between mb-1 small"><span>CGST:</span><span id="sumCgst">₹450.00</span></div>
-                <div class="d-flex justify-content-between mb-1 small"><span>SGST:</span><span id="sumSgst">₹450.00</span></div>
-                <div class="d-flex justify-content-between mb-2 small border-bottom pb-2"><span>IGST:</span><span id="sumIgst">₹0.00</span></div>
-                <div class="d-flex justify-content-between fs-5 fw-bold" style="color: #1e3a5f;"><span>Total Invoice:</span><span id="sumTotal">₹5,900.00</span></div>
+                <div class="d-flex justify-content-between mb-1 small"><span>Subtotal:</span><strong id="sumSubtotal">{{ $currencySymbol }}5,000.00</strong></div>
+                <div class="d-flex justify-content-between mb-1 small"><span>Discount:</span><strong id="sumDiscount">{{ $currencySymbol }}0.00</strong></div>
+                <div class="d-flex justify-content-between mb-2 small border-bottom pb-2"><span>Taxable Value:</span><strong id="sumTaxable">{{ $currencySymbol }}5,000.00</strong></div>
+                <div class="d-flex justify-content-between mb-1 small"><span>CGST:</span><span id="sumCgst">{{ $currencySymbol }}450.00</span></div>
+                <div class="d-flex justify-content-between mb-1 small"><span>SGST:</span><span id="sumSgst">{{ $currencySymbol }}450.00</span></div>
+                <div class="d-flex justify-content-between mb-2 small border-bottom pb-2"><span>IGST:</span><span id="sumIgst">{{ $currencySymbol }}0.00</span></div>
+                <div class="d-flex justify-content-between fs-5 fw-bold" style="color: #1e3a5f;"><span>Total Invoice:</span><span id="sumTotal">{{ $currencySymbol }}5,900.00</span></div>
             </div>
             <div class="mt-3 text-end">
                 <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Generate Invoice</button>
@@ -134,7 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
             igst = taxable * (igstR / 100);
         }
         const total = taxable + cgst + sgst + igst;
-        const fmt = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const currencySymbol = @json($currencySymbol);
+        const currencyLocale = @json($currencyLocale);
+        const fmt = n => currencySymbol + n.toLocaleString(currencyLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('sumSubtotal').textContent = fmt(subtotal);
         document.getElementById('sumDiscount').textContent = fmt(discount);
         document.getElementById('sumTaxable').textContent = fmt(taxable);

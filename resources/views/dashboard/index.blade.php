@@ -94,11 +94,12 @@
     </div>
 
     @if($isExecutive)
+        @php($currency = \App\Support\CountryProfile::currencySymbol())
         <div class="col-6 col-md-4 col-xl-3">
             <div class="card kpi-card h-100">
                 <div class="card-body">
                     <div class="kpi-label">Outstanding Fees</div>
-                    <div class="kpi-value text-danger">₹{{ number_format($kpis['outstanding_fees'], 0) }}</div>
+                    <div class="kpi-value text-danger">{{ $currency }}{{ number_format($kpis['outstanding_fees'], 0) }}</div>
                     <div class="kpi-meta"><a href="{{ route('billing.index') }}" class="text-decoration-none">Follow up receivables →</a></div>
                 </div>
             </div>
@@ -107,7 +108,7 @@
             <div class="card kpi-card h-100">
                 <div class="card-body">
                     <div class="kpi-label">Monthly Revenue</div>
-                    <div class="kpi-value text-success">₹{{ number_format($kpis['monthly_revenue'], 0) }}</div>
+                    <div class="kpi-value text-success">{{ $currency }}{{ number_format($kpis['monthly_revenue'], 0) }}</div>
                     <div class="kpi-meta">Collected this month</div>
                 </div>
             </div>
@@ -453,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
             data: {
                 labels: revenueData.labels,
                 datasets: [
-                    { label: 'Collected Revenue (₹)', data: revenueData.values, backgroundColor: 'rgba(13, 148, 136, 0.78)', borderColor: '#0d9488', borderWidth: 1.5, borderRadius: 6 }
+                    { label: 'Collected Revenue (' + @json(\App\Support\CountryProfile::currencySymbol()) + ')', data: revenueData.values, backgroundColor: 'rgba(13, 148, 136, 0.78)', borderColor: '#0d9488', borderWidth: 1.5, borderRadius: 6 }
                 ]
             },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { position: 'bottom' } } }

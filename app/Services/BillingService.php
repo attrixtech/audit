@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\FirmSetting;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Support\CountryProfile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -66,7 +67,7 @@ class BillingService
             $this->logger->log(
                 'billing',
                 'created',
-                "Generated invoice {$invoice->invoice_number} for INR ".number_format((float) $invoice->total_amount, 2),
+                "Generated invoice {$invoice->invoice_number} for ".CountryProfile::currencyCode().' '.number_format((float) $invoice->total_amount, 2),
                 $invoice
             );
 
@@ -129,7 +130,7 @@ class BillingService
             $this->logger->log(
                 'billing',
                 'payment_recorded',
-                "Recorded payment of INR ".number_format((float) $payment->amount, 2)." against {$invoice->invoice_number}",
+                'Recorded payment of '.CountryProfile::currencyCode().' '.number_format((float) $payment->amount, 2)." against {$invoice->invoice_number}",
                 $invoice
             );
 

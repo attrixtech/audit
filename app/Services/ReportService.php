@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Task;
 use App\Models\TdsReturn;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -87,7 +88,7 @@ class ReportService
             ])->orderBy('name')->get();
 
         return [
-            'headers' => ['Client Code', 'Client Name', 'Category', 'Assigned CA', 'Pending GST', 'Pending ITR', 'Pending TDS', 'Open Tasks', 'Outstanding Fees (INR)'],
+            'headers' => ['Client Code', 'Client Name', 'Category', 'Assigned CA', 'Pending GST', 'Pending ITR', 'Pending TDS', 'Open Tasks', 'Outstanding Fees ('.CountryProfile::currencyCode().')'],
             'rows' => $clients->map(fn ($c) => [
                 $c->client_code,
                 $c->name,
@@ -114,7 +115,7 @@ class ReportService
         $rows = $q->orderBy('due_date')->get();
 
         return [
-            'headers' => ['Client', 'GSTIN', 'Return Type', 'Tax Period', 'FY', 'Due Date', 'Status', 'ARN', 'Filing Date', 'Assigned To'],
+            'headers' => ['Client', CountryProfile::taxIdLabel(), 'Return Type', 'Tax Period', 'FY', 'Due Date', 'Status', 'ARN', 'Filing Date', 'Assigned To'],
             'rows' => $rows->map(fn ($r) => [
                 $r->client?->name ?? '—',
                 $r->client?->gstin ?? '—',
@@ -171,7 +172,7 @@ class ReportService
         $rows = $q->orderBy('due_date')->get();
 
         return [
-            'headers' => ['Client', 'TAN', 'FY', 'Quarter', 'Form', 'Deduction (INR)', 'Tax Deposited (INR)', 'Challan No', 'Due Date', 'Status', 'Assigned To'],
+            'headers' => ['Client', 'TAN', 'FY', 'Quarter', 'Form', 'Deduction ('.CountryProfile::currencyCode().')', 'Tax Deposited ('.CountryProfile::currencyCode().')', 'Challan No', 'Due Date', 'Status', 'Assigned To'],
             'rows' => $rows->map(fn ($r) => [
                 $r->client?->name ?? '—',
                 $r->client?->tan ?? '—',
@@ -292,7 +293,7 @@ class ReportService
         $rows = $q->orderBy('due_date')->get();
 
         return [
-            'headers' => ['Invoice #', 'Client', 'Invoice Date', 'Due Date', 'Total (INR)', 'Paid (INR)', 'Balance Due (INR)', 'Status'],
+            'headers' => ['Invoice #', 'Client', 'Invoice Date', 'Due Date', 'Total ('.CountryProfile::currencyCode().')', 'Paid ('.CountryProfile::currencyCode().')', 'Balance Due ('.CountryProfile::currencyCode().')', 'Status'],
             'rows' => $rows->map(fn ($i) => [
                 $i->invoice_number,
                 $i->client?->name ?? '—',
@@ -318,7 +319,7 @@ class ReportService
         $payments = $q->orderByDesc('payment_date')->get();
 
         return [
-            'headers' => ['Payment Date', 'Invoice #', 'Client', 'Mode', 'Reference', 'Amount (INR)'],
+            'headers' => ['Payment Date', 'Invoice #', 'Client', 'Mode', 'Reference', 'Amount ('.CountryProfile::currencyCode().')'],
             'rows' => $payments->map(fn ($p) => [
                 $p->payment_date->format('Y-m-d'),
                 $p->invoice?->invoice_number ?? '—',

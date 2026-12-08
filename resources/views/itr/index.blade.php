@@ -86,7 +86,7 @@
                         <td class="small">
                             <x-status-badge :status="$itr->refund_status" :label="$itr->refundStatusLabel()" />
                             @if((float) $itr->refund_amount > 0)
-                                <div class="text-muted mt-1">₹{{ number_format((float) $itr->refund_amount, 0) }}</div>
+                                <div class="text-muted mt-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format((float) $itr->refund_amount, 0) }}</div>
                             @endif
                         </td>
                         <td class="small">{{ $itr->assignee?->name ?? 'Unassigned' }}</td>
@@ -174,7 +174,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold">Refund Amount (INR)</label><input type="number" step="0.01" name="refund_amount" value="{{ $itr->refund_amount }}" class="form-control form-control-sm"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Refund Amount ({{ \App\Support\CountryProfile::currencyCode() }})</label><input type="number" step="0.01" name="refund_amount" value="{{ $itr->refund_amount }}" class="form-control form-control-sm"></div>
                     @if(!empty($itr->pending_documents_checklist))
                         <div class="col-12">
                             <label class="form-label small fw-semibold">Pending Document Checklist</label>

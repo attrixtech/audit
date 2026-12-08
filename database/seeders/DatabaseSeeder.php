@@ -22,6 +22,7 @@ use App\Models\TaskActivity;
 use App\Models\TaskComment;
 use App\Models\TdsReturn;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -30,19 +31,25 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $brandName = config('branding.name', 'Audit & Practice Suite');
+        $brandTagline = config('branding.tagline', 'Accounting & Practice Management');
+        $taxRate = CountryProfile::taxRate();
+        $halfTaxRate = round($taxRate / 2, 2);
+        $currencyCode = CountryProfile::currencyCode();
+
         // 1. Firm Settings
         $firmSettings = [
-            'firm_name' => 'thrumble.audit',
-            'firm_tagline' => 'Accounting, Tax & Assurance Advisors',
-            'firm_email' => 'office@thrumble.audit',
-            'firm_phone' => '+91 22 4001 9900',
-            'firm_address' => 'Suite 804, Maker Chambers V, Nariman Point, Mumbai 400021',
-            'firm_pan' => 'AABFC7890K',
-            'firm_gstin' => '27AABFC7890K1Z4',
+            'firm_name' => $brandName,
+            'firm_tagline' => $brandTagline,
+            'firm_email' => CountryProfile::brandEmail(),
+            'firm_phone' => CountryProfile::phone(),
+            'firm_address' => CountryProfile::fullAddress(),
+            'firm_pan' => 'TAXREG7890K',
+            'firm_gstin' => CountryProfile::taxId(),
             'invoice_prefix' => 'CA-INV',
-            'default_cgst_rate' => '9',
-            'default_sgst_rate' => '9',
-            'default_igst_rate' => '18',
+            'default_cgst_rate' => (string) $halfTaxRate,
+            'default_sgst_rate' => (string) $halfTaxRate,
+            'default_igst_rate' => (string) $taxRate,
         ];
         foreach ($firmSettings as $k => $v) {
             FirmSetting::setValue($k, $v, 'firm');
@@ -50,80 +57,84 @@ class DatabaseSeeder extends Seeder
 
         // 2. Staff & Client Users (5 Roles)
         $superAdmin = User::create([
-            'name' => 'Rajesh Kulkarni',
-            'email' => 'admin@thrumble.audit',
+            'name' => CountryProfile::samplePerson(0),
+            'email' => CountryProfile::demoEmail('admin'),
             'password' => Hash::make('password'),
             'role' => User::ROLE_SUPER_ADMIN,
             'employee_code' => 'EMP-001',
-            'phone' => '+91 98200 11001',
+            'phone' => CountryProfile::samplePhone(0),
             'designation' => 'Managing Partner',
             'department' => 'Practice Leadership',
             'avatar_color' => '#1e3a5f',
         ]);
 
         $partner = User::create([
-            'name' => 'Meera Deshmukh',
-            'email' => 'partner@thrumble.audit',
+            'name' => CountryProfile::samplePerson(1),
+            'email' => CountryProfile::demoEmail('partner'),
             'password' => Hash::make('password'),
             'role' => User::ROLE_PARTNER,
             'employee_code' => 'EMP-002',
-            'phone' => '+91 98200 11002',
+            'phone' => CountryProfile::samplePhone(1),
             'designation' => 'Senior Tax Partner',
             'department' => 'Direct Tax & Audit',
             'avatar_color' => '#0284c7',
         ]);
 
         $manager = User::create([
-            'name' => 'Rohan Verma',
-            'email' => 'manager@thrumble.audit',
+            'name' => CountryProfile::samplePerson(2),
+            'email' => CountryProfile::demoEmail('manager'),
             'password' => Hash::make('password'),
             'role' => User::ROLE_MANAGER,
             'employee_code' => 'EMP-003',
-            'phone' => '+91 98200 11003',
+            'phone' => CountryProfile::samplePhone(2),
             'designation' => 'Compliance Manager',
-            'department' => 'GST & ROC',
+            'department' => 'Tax & Corporate',
             'avatar_color' => '#0d9488',
         ]);
 
         $employee = User::create([
-            'name' => 'Priya Nair',
-            'email' => 'employee@thrumble.audit',
+            'name' => CountryProfile::samplePerson(3),
+            'email' => CountryProfile::demoEmail('employee'),
             'password' => Hash::make('password'),
             'role' => User::ROLE_EMPLOYEE,
             'employee_code' => 'EMP-004',
-            'phone' => '+91 98200 11004',
+            'phone' => CountryProfile::samplePhone(3),
             'designation' => 'Senior Accountant',
-            'department' => 'GST & TDS',
+            'department' => 'Tax & Advisory',
             'avatar_color' => '#4f46e5',
         ]);
 
         $employee2 = User::create([
-            'name' => 'Sneha Iyer',
-            'email' => 'sneha@thrumble.audit',
+            'name' => CountryProfile::samplePerson(4),
+            'email' => CountryProfile::demoEmail('associate'),
             'password' => Hash::make('password'),
             'role' => User::ROLE_EMPLOYEE,
             'employee_code' => 'EMP-005',
-            'phone' => '+91 98200 11005',
+            'phone' => CountryProfile::samplePhone(4),
             'designation' => 'Audit Associate',
             'department' => 'Assurance',
             'avatar_color' => '#0f766e',
         ]);
 
+        $company1Name = CountryProfile::sampleCompany(0);
+        $client1Contact = CountryProfile::samplePerson(5);
+        $client2Name = CountryProfile::samplePerson(6);
+
         $clientUser1 = User::create([
-            'name' => 'Vikram Mehta (Apex Precision)',
-            'email' => 'client@apexprecision.in',
+            'name' => "{$client1Contact} ({$company1Name})",
+            'email' => CountryProfile::demoEmail('client'),
             'password' => Hash::make('password'),
             'role' => User::ROLE_CLIENT,
-            'phone' => '+91 98211 44550',
+            'phone' => CountryProfile::samplePhone(5),
             'avatar_color' => '#0d9488',
         ]);
 
         $clientUser2 = User::create([
-            'name' => 'Ananya Kapoor',
-            'email' => 'ananya@kapoorholdings.in',
+            'name' => $client2Name,
+            'email' => CountryProfile::demoEmail('client2'),
             'password' => Hash::make('password'),
             'role' => User::ROLE_CLIENT,
-            'phone' => '+91 98211 44551',
+            'phone' => CountryProfile::samplePhone(6),
             'avatar_color' => '#0284c7',
         ]);
 
@@ -141,22 +152,29 @@ class DatabaseSeeder extends Seeder
         ComplianceRule::create(['name' => 'ROC Annual Filing (AOC-4 / MGT-7)', 'compliance_type' => 'roc', 'frequency' => 'annual', 'due_day' => 30, 'due_month' => 11, 'month_offset' => 0, 'reminder_days_before' => 15, 'description' => 'MCA annual financial & return filing']);
 
         // 5. Clients
+        $loc1 = CountryProfile::sampleLocation(0);
+        $loc2 = CountryProfile::sampleLocation(1);
+        $loc3 = CountryProfile::sampleLocation(2);
+        $loc4 = CountryProfile::sampleLocation(3);
+        $loc5 = CountryProfile::sampleLocation(4);
+        $loc6 = CountryProfile::sampleLocation(5);
+
         $c1 = Client::create([
             'client_code' => 'CA-CL-0001',
             'user_id' => $clientUser1->id,
             'assigned_ca_id' => $partner->id,
             'category' => 'business',
-            'name' => 'Apex Precision Engineering Pvt Ltd',
-            'email' => 'client@apexprecision.in',
-            'mobile' => '+91 98211 44550',
-            'address' => 'Plot 42, MIDC Bhosari',
-            'city' => 'Pune',
-            'state' => 'Maharashtra',
-            'pincode' => '411026',
+            'name' => $company1Name,
+            'email' => CountryProfile::demoEmail('client'),
+            'mobile' => CountryProfile::samplePhone(5),
+            'address' => $loc1['street'],
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'pincode' => $loc1['postal_code'],
             'pan' => 'AAACA4512M',
-            'gstin' => '27AAACA4512M1Z2',
+            'gstin' => CountryProfile::sampleTaxId(0),
             'tan' => 'PNEA12345B',
-            'cin' => 'U28999MH2018PTC312450',
+            'cin' => 'REG-2018-312450',
             'business_type' => 'Private Limited Company',
             'industry' => 'Precision Manufacturing',
             'registration_date' => now()->subMonths(14),
@@ -164,22 +182,22 @@ class DatabaseSeeder extends Seeder
             'is_gst_registered' => true,
             'is_itr_applicable' => true,
             'is_tds_applicable' => true,
-            'notes' => 'Key manufacturing retainer client. Monthly GST + Quarterly TDS + Statutory Audit.',
+            'notes' => 'Key manufacturing retainer client. Monthly Tax + Quarterly Withholding + Statutory Audit.',
         ]);
-        $c1->staff()->attach([$employee->id => ['role_label' => 'GST & TDS Executive'], $employee2->id => ['role_label' => 'Audit Associate']]);
+        $c1->staff()->attach([$employee->id => ['role_label' => 'Tax & Compliance Executive'], $employee2->id => ['role_label' => 'Audit Associate']]);
 
         $c2 = Client::create([
             'client_code' => 'CA-CL-0002',
             'user_id' => $clientUser2->id,
             'assigned_ca_id' => $manager->id,
             'category' => 'individual',
-            'name' => 'Ananya Kapoor',
-            'email' => 'ananya@kapoorholdings.in',
-            'mobile' => '+91 98211 44551',
-            'address' => '14B, Pali Hill, Bandra West',
-            'city' => 'Mumbai',
-            'state' => 'Maharashtra',
-            'pincode' => '400050',
+            'name' => $client2Name,
+            'email' => CountryProfile::demoEmail('client2'),
+            'mobile' => CountryProfile::samplePhone(6),
+            'address' => $loc2['street'],
+            'city' => $loc2['city'],
+            'state' => $loc2['state'],
+            'pincode' => $loc2['postal_code'],
             'pan' => 'AFKPK7821R',
             'business_type' => 'HNI Individual / Consultant',
             'industry' => 'Advisory & Investments',
@@ -196,13 +214,15 @@ class DatabaseSeeder extends Seeder
             'client_code' => 'CA-CL-0003',
             'assigned_ca_id' => $partner->id,
             'category' => 'business',
-            'name' => 'BlueWave Logistics LLP',
-            'email' => 'accounts@bluewavelogistics.in',
-            'mobile' => '+91 98211 44552',
-            'city' => 'Navi Mumbai',
-            'state' => 'Maharashtra',
+            'name' => CountryProfile::sampleCompany(1),
+            'email' => CountryProfile::demoEmail('accounts.client3'),
+            'mobile' => CountryProfile::samplePhone(7),
+            'address' => $loc3['street'],
+            'city' => $loc3['city'],
+            'state' => $loc3['state'],
+            'pincode' => $loc3['postal_code'],
             'pan' => 'AABFB2345K',
-            'gstin' => '27AABFB2345K1Z9',
+            'gstin' => CountryProfile::sampleTaxId(1),
             'tan' => 'MUMB98765C',
             'business_type' => 'LLP',
             'industry' => 'Freight & Logistics',
@@ -212,21 +232,23 @@ class DatabaseSeeder extends Seeder
             'is_itr_applicable' => true,
             'is_tds_applicable' => true,
         ]);
-        $c3->staff()->attach([$employee->id => ['role_label' => 'GST Executive']]);
+        $c3->staff()->attach([$employee->id => ['role_label' => 'Tax Executive']]);
 
         $c4 = Client::create([
             'client_code' => 'CA-CL-0004',
             'assigned_ca_id' => $superAdmin->id,
             'category' => 'business',
-            'name' => 'Veritas Cloud Solutions Pvt Ltd',
-            'email' => 'finance@veritascloud.io',
-            'mobile' => '+91 98211 44553',
-            'city' => 'Bengaluru',
-            'state' => 'Karnataka',
+            'name' => CountryProfile::sampleCompany(2),
+            'email' => CountryProfile::demoEmail('finance.client4'),
+            'mobile' => CountryProfile::samplePhone(0),
+            'address' => $loc4['street'],
+            'city' => $loc4['city'],
+            'state' => $loc4['state'],
+            'pincode' => $loc4['postal_code'],
             'pan' => 'AAACV8891L',
-            'gstin' => '29AAACV8891L1Z1',
+            'gstin' => CountryProfile::sampleTaxId(2),
             'tan' => 'BLRV45612D',
-            'cin' => 'U72900KA2021PTC148920',
+            'cin' => 'REG-2021-148920',
             'business_type' => 'Private Limited Company',
             'industry' => 'SaaS / IT Exports',
             'registration_date' => now()->subMonths(5),
@@ -240,13 +262,15 @@ class DatabaseSeeder extends Seeder
             'client_code' => 'CA-CL-0005',
             'assigned_ca_id' => $manager->id,
             'category' => 'business',
-            'name' => 'Sahyadri Agro Foods',
-            'email' => 'sahayadri.foods@example.in',
-            'mobile' => '+91 98211 44554',
-            'city' => 'Nashik',
-            'state' => 'Maharashtra',
+            'name' => CountryProfile::sampleCompany(3),
+            'email' => CountryProfile::demoEmail('client5'),
+            'mobile' => CountryProfile::samplePhone(1),
+            'address' => $loc5['street'],
+            'city' => $loc5['city'],
+            'state' => $loc5['state'],
+            'pincode' => $loc5['postal_code'],
             'pan' => 'ABFPS1234N',
-            'gstin' => '27ABFPS1234N1Z8',
+            'gstin' => CountryProfile::sampleTaxId(3),
             'business_type' => 'Partnership Firm',
             'industry' => 'Food Processing',
             'registration_date' => now()->subMonths(2),
@@ -260,13 +284,15 @@ class DatabaseSeeder extends Seeder
             'client_code' => 'CA-CL-0006',
             'assigned_ca_id' => $employee->id,
             'category' => 'individual',
-            'name' => 'Dr. Siddharth Rao',
-            'email' => 'siddharth.rao@example.in',
-            'mobile' => '+91 98211 44555',
-            'city' => 'Pune',
-            'state' => 'Maharashtra',
+            'name' => 'Dr. '.CountryProfile::samplePerson(7),
+            'email' => CountryProfile::demoEmail('client6'),
+            'mobile' => CountryProfile::samplePhone(2),
+            'address' => $loc6['street'],
+            'city' => $loc6['city'],
+            'state' => $loc6['state'],
+            'pincode' => $loc6['postal_code'],
             'pan' => 'ADGPR3319Q',
-            'business_type' => 'Medical Professional (44ADA)',
+            'business_type' => 'Medical Professional',
             'industry' => 'Healthcare',
             'registration_date' => now()->subMonths(4),
             'status' => 'active',
@@ -360,7 +386,7 @@ class DatabaseSeeder extends Seeder
         ComplianceDeadline::create(['title' => 'Sahyadri Agro GSTR-9 Overdue Follow-up', 'compliance_type' => 'gst', 'client_id' => $c5->id, 'assigned_to' => $manager->id, 'due_date' => now()->subDays(4), 'status' => 'overdue', 'priority' => 'urgent']);
 
         // 10. Documents (with real stored files for working download verification)
-        Storage::disk('local')->put('documents/client_1/sample_gst_recon.txt', "Apex Precision GST Reconciliation Sheet\nPeriod: Oct 2026\nVerified by thrumble.audit\n");
+        Storage::disk('local')->put('documents/client_1/sample_gst_recon.txt', "{$c1->name} Tax Reconciliation Sheet\nPeriod: Oct 2026\nVerified by {$brandName}\n");
         $doc1 = Document::create([
             'client_id' => $c1->id, 'title' => 'GSTR-2B Reconciliation Summary (Oct 2026)', 'category' => 'gst_documents',
             'status' => 'approved', 'requested_by' => $employee->id, 'uploaded_by' => $clientUser1->id,
@@ -468,8 +494,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 15. Initial Activity Logs
-        ActivityLog::create(['user_id' => $superAdmin->id, 'module' => 'clients', 'action' => 'created', 'description' => 'Onboarded Apex Precision Engineering Pvt Ltd']);
+        ActivityLog::create(['user_id' => $superAdmin->id, 'module' => 'clients', 'action' => 'created', 'description' => "Onboarded {$c1->name}"]);
         ActivityLog::create(['user_id' => $employee->id, 'module' => 'gst', 'action' => 'filed', 'description' => 'Filed GSTR-3B for Sep 2026 (ARN: AA2710260451290)']);
-        ActivityLog::create(['user_id' => $partner->id, 'module' => 'billing', 'action' => 'payment_recorded', 'description' => 'Recorded INR 25,000.00 partial payment on CA-INV-2026-0003']);
+        ActivityLog::create(['user_id' => $partner->id, 'module' => 'billing', 'action' => 'payment_recorded', 'description' => "Recorded {$currencyCode} 25,000.00 partial payment on CA-INV-2026-0003"]);
     }
 }

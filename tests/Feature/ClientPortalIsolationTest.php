@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Document;
 use App\Models\Invoice;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -25,7 +26,7 @@ class ClientPortalIsolationTest extends TestCase
 
     public function test_client_cannot_access_staff_routes_and_sees_own_portal(): void
     {
-        $clientUser1 = User::where('email', 'client@apexprecision.in')->firstOrFail();
+        $clientUser1 = User::where('email', CountryProfile::demoEmail('client'))->firstOrFail();
 
         $this->actingAs($clientUser1)
             ->get(route('dashboard'))
@@ -41,8 +42,8 @@ class ClientPortalIsolationTest extends TestCase
 
     public function test_client_data_isolation_prevents_accessing_other_client_documents_or_invoices(): void
     {
-        $clientUser1 = User::where('email', 'client@apexprecision.in')->firstOrFail();
-        $client2 = Client::where('email', 'ananya@kapoorholdings.in')->firstOrFail();
+        $clientUser1 = User::where('email', CountryProfile::demoEmail('client'))->firstOrFail();
+        $client2 = Client::where('email', CountryProfile::demoEmail('client2'))->firstOrFail();
 
         $client2Doc = Document::create([
             'client_id' => $client2->id,
@@ -105,7 +106,7 @@ class ClientPortalIsolationTest extends TestCase
 
     public function test_client_sees_only_their_own_companies_and_documents(): void
     {
-        $clientUser = User::where('email', 'client@apexprecision.in')->firstOrFail();
+        $clientUser = User::where('email', CountryProfile::demoEmail('client'))->firstOrFail();
         $ownClient = $clientUser->clientProfile;
         $otherClient = Client::where('id', '!=', $ownClient->id)->firstOrFail();
 
@@ -155,8 +156,8 @@ class ClientPortalIsolationTest extends TestCase
 
     public function test_employee_sees_only_assigned_projects_and_clients(): void
     {
-        $employee = User::where('email', 'employee@thrumble.audit')->firstOrFail();
-        $partner = User::where('email', 'partner@thrumble.audit')->firstOrFail();
+        $employee = User::where('email', CountryProfile::demoEmail('employee'))->firstOrFail();
+        $partner = User::where('email', CountryProfile::demoEmail('partner'))->firstOrFail();
 
         $assignedClient = Client::where('assigned_ca_id', $employee->id)->firstOrFail();
         $unassignedClient = Client::where('assigned_ca_id', '!=', $employee->id)

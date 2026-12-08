@@ -3,6 +3,7 @@
 @section('title', 'TDS Management')
 
 @section('content')
+@php($currency = \App\Support\CountryProfile::currencySymbol())
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h1 class="h4 fw-bold mb-1" style="color: #1e3a5f;">TDS Deduction &amp; Return Management</h1>
@@ -14,8 +15,8 @@
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><x-kpi-card title="Total TDS Deducted" :value="'₹' . number_format($summary['total_deduction'], 0)" icon="bi-percent" tone="primary" /></div>
-    <div class="col-6 col-md-3"><x-kpi-card title="Tax Deposited" :value="'₹' . number_format($summary['total_deposited'], 0)" icon="bi-bank" tone="info" /></div>
+    <div class="col-6 col-md-3"><x-kpi-card title="Total TDS Deducted" :value="$currency . number_format($summary['total_deduction'], 0)" icon="bi-percent" tone="primary" /></div>
+    <div class="col-6 col-md-3"><x-kpi-card title="Tax Deposited" :value="$currency . number_format($summary['total_deposited'], 0)" icon="bi-bank" tone="info" /></div>
     <div class="col-6 col-md-3"><x-kpi-card title="Returns Filed" :value="$summary['filed']" icon="bi-check-circle" tone="success" /></div>
     <div class="col-6 col-md-3"><x-kpi-card title="Pending Returns" :value="$summary['pending']" icon="bi-hourglass-split" tone="warning" /></div>
 </div>
@@ -83,8 +84,8 @@
                         <td class="small">{{ $tds->financial_year }} <div class="text-muted">{{ $tds->quarter }}</div></td>
                         <td><span class="badge badge-soft-primary">{{ $tds->form_type }}</span></td>
                         <td class="small">
-                            <div>Ded: ₹{{ number_format((float) $tds->deduction_amount, 2) }}</div>
-                            <div class="text-success">Dep: ₹{{ number_format((float) $tds->tax_deposited, 2) }}</div>
+                            <div>Ded: {{ $currency }}{{ number_format((float) $tds->deduction_amount, 2) }}</div>
+                            <div class="text-success">Dep: {{ $currency }}{{ number_format((float) $tds->tax_deposited, 2) }}</div>
                         </td>
                         <td class="small">
                             <div>Challan: {{ $tds->challan_number ?? '—' }}</div>
