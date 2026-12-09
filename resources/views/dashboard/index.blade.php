@@ -94,7 +94,9 @@
     </div>
 
     @if($isExecutive)
-        @php($currency = \App\Support\CountryProfile::currencySymbol())
+        @php
+            $currency = \App\Support\CountryProfile::currencySymbol();
+        @endphp
         <div class="col-6 col-md-4 col-xl-3">
             <div class="card kpi-card h-100">
                 <div class="card-body">
